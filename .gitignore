@@ -1,5 +1,17 @@
 __pycache__
 .vscode
+.claude
+.codex
+.cursor
+.github
+.venv_robotwin
+.venv_robotwin_wan
+uv_cache
+logs
+diffsynth-studio/RLinf-Wan-LIBERO-Spatial
+diffsynth-studio/RLinf-Wan-RobotWin-AdjustBottle
+diffsynth-studio/RLinf-Wan-RobotWin-ClickBell
+diffsynth-studio/Wan2.2-TI2V-5B
 *.log
 *.idx
 *.npy

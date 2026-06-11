@@ -256,13 +256,18 @@ def prepare_actions(
             raw_chunk_actions=raw_chunk_actions,
             model_type=model_type,
         )
-    elif env_type == SupportedEnvType.OPENSORAWM or env_type == SupportedEnvType.WANWM:
-        # TODO: Implement prepare_actions_for_opensora_wm
+    elif env_type in [
+        SupportedEnvType.OPENSORAWM,
+        SupportedEnvType.WANWM,
+        SupportedEnvType.WANWM_HTTP,
+    ]:
         if wm_env_type == "libero":
             chunk_actions = prepare_actions_for_libero(
                 raw_chunk_actions=raw_chunk_actions,
                 model_type=model_type,
             )
+        elif wm_env_type == "robotwin":
+            chunk_actions = raw_chunk_actions
         else:
             raise NotImplementedError(f"Env type {wm_env_type} not implemented")
     elif env_type == SupportedEnvType.MANISKILL:

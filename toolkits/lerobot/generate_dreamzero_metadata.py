@@ -429,7 +429,7 @@ def main() -> None:
     parser.add_argument(
         "--output-metadata",
         type=Path,
-        default=Path("/mnt/project_rlinf/guozhen/test_wam/test_dataset/metadata.json"),
+        default=Path("/path/to/output/metadata.json"),
     )
     parser.add_argument(
         "--output-stats",

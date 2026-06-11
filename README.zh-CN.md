@@ -28,6 +28,24 @@ RLinf 是一个灵活且可扩展的开源框架，专为具身智能和智能�
   <img src="https://github.com/RLinf/misc/raw/main/pic/overview_zh.svg" alt="RLinf-overview"/>
 </div>
 
+## 路径与隐私配置
+
+仓库中的示例配置应避免提交私有机器路径、用户名、内部挂载点和 API key。本地数据集、checkpoint、reward model 和仿真器资源请通过环境变量或文档中的占位符配置。
+
+世界模型相关具身训练常用环境变量包括：
+
+```bash
+export WAN_PATH=/path/to/diffsynth-studio
+export WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT=/path/to/RLinf-Wan-RobotWin-AdjustBottle
+export WAN_ROBOTWIN_CLICK_BELL_CKPT=/path/to/RLinf-Wan-RobotWin-ClickBell
+export OPENPI_CKPT_PATH=/path/to/openpi-checkpoint
+export ROBOTWIN_REWARD_MODEL_PATH=/path/to/robotwin_reward_model.pth
+export T5_MODEL_PATH=/path/to/t5-base
+export ROBOTWIN_PATH=/path/to/RoboTwin
+```
+
+世界模型训练和接入流程见 [`README_WORLD_MODEL_ENV.md`](README_WORLD_MODEL_ENV.md)。
+
 ## 最新动态
 - [2026/06] 🔥 RLinf 现在已经支持强化学习微调 [GR00T-N1.6](https://github.com/NVIDIA/Isaac-GR00T)！文档：[RL on GR00T-N1.6](https://rlinf.readthedocs.io/zh-cn/latest/rst_source/examples/embodied/gr00t.html)。
 - [2026/06] 🔥 RLinf 支持 Genesis 的强化学习微调。文档：[Genesis 强化学习训练](https://rlinf.readthedocs.io/zh-cn/latest/rst_source/examples/embodied/genesis.html)。

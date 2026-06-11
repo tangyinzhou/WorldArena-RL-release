@@ -871,7 +871,7 @@ class OpenSoraEnv(BaseWorldEnv):
         )
 
 
-# PYTHONPATH="/mnt/project_rlinf/jzn/workspace/opensora:$PYTHONPATH" python -m rlinf.envs.world_model.world_model_opensora_env
+# PYTHONPATH="/path/to/opensora:$PYTHONPATH" python -m rlinf.envs.world_model.world_model_opensora_env
 if __name__ == "__main__":
     from pathlib import Path
 

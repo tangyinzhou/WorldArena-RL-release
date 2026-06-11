@@ -55,7 +55,7 @@ def autogen_assistant_agent(
     model_client = OpenAIChatCompletionClient(
         model=model,
         base_url=openai_base_url,
-        api_key=os.environ.get("OPENAI_API_KEY", "token-abc123"),
+        api_key=os.environ.get("OPENAI_API_KEY", ""),
         model_info={
             "vision": False,
             "function_calling": True,

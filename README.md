@@ -28,6 +28,24 @@ RLinf is a flexible and scalable open-source RL infrastructure designed for Embo
   <img src="https://github.com/RLinf/misc/raw/main/pic/overview.svg" alt="RLinf-overview"/>
 </div>
 
+## Path and Privacy Configuration
+
+Example configs in this repository avoid private machine paths, usernames, mount points, and API keys. Local resources such as datasets, checkpoints, reward models, and simulator assets should be provided through environment variables or documented placeholders.
+
+Common variables for world-model-based embodied training include:
+
+```bash
+export WAN_PATH=/path/to/diffsynth-studio
+export WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT=/path/to/RLinf-Wan-RobotWin-AdjustBottle
+export WAN_ROBOTWIN_CLICK_BELL_CKPT=/path/to/RLinf-Wan-RobotWin-ClickBell
+export OPENPI_CKPT_PATH=/path/to/openpi-checkpoint
+export ROBOTWIN_REWARD_MODEL_PATH=/path/to/robotwin_reward_model.pth
+export T5_MODEL_PATH=/path/to/t5-base
+export ROBOTWIN_PATH=/path/to/RoboTwin
+```
+
+For the world-model training and integration workflow, see [`README_WORLD_MODEL_ENV.md`](README_WORLD_MODEL_ENV.md).
+
 
 ## What's NEW!
 - [2026/06] 🔥 RLinf supports reinforcement learning fine-tuning for [GR00T-N1.6](https://github.com/NVIDIA/Isaac-GR00T). Doc: [RL on GR00T-N1.6](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gr00t.html).

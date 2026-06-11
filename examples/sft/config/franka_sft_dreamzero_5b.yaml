@@ -52,7 +52,7 @@ actor:
   model:
     model_type: "dreamzero"
     precision: fp32
-    model_path: null #/mnt/project_rlinf/guozhen/models/DreamZero-DROID
+    model_path: null # /path/to/models/DreamZero-DROID
     tokenizer_path: google/umt5-xxl # https://huggingface.co/google/umt5-xxl
     
     diffusion_model_pretrained_path: Wan-AI/Wan2.2-TI2V-5B # https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B

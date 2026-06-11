@@ -22,7 +22,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import torchvision.transforms as transforms
-from diffsynth.models.reward_model import ResnetRewModel, TaskEmbedResnetRewModel
 from diffsynth.pipelines.wan_video_new import ModelConfig, WanVideoPipeline
 from PIL import Image
 
@@ -82,6 +81,8 @@ class WanEnv(BaseWorldEnv):
         # Initialize state
         # Will be a tensor [num_envs, 3, 1, T, h, w]
         self.current_obs = None
+        # Ground-truth last frame for each selected episode, used by LPIPS reward.
+        self.gt_last_frames = None
         self.task_descriptions = [""] * self.num_envs
         self.init_ee_poses = [None] * self.num_envs
 
@@ -93,16 +94,19 @@ class WanEnv(BaseWorldEnv):
 
         # Condition action to generate video,
         # keep length of condition_frame_length
+        self.action_dim = cfg.get("action_dim", 7)
         self.condition_action = torch.zeros(
             self.num_envs,
             self.condition_frame_length,
-            7,
+            self.action_dim,
         )
 
         self.reset_gripper_open = cfg.get("reset_gripper_open", True)
-        self.is_libero_env = cfg.get("wm_env_type", "libero") == "libero"
+        self.wm_env_type = cfg.get("wm_env_type", "libero")
+        self.is_libero_env = self.wm_env_type == "libero"
+        self.is_robotwin_env = self.wm_env_type == "robotwin"
 
-        # If reset_gripper_open is True and the environment is Libero, set the gripper open action to -1
+        # LIBERO uses -1 for the open gripper condition; RobotWin uses absolute actions.
         if self.reset_gripper_open and self.is_libero_env:
             self.condition_action[:, :, -1] = -1
 
@@ -117,8 +121,11 @@ class WanEnv(BaseWorldEnv):
         self._is_offloaded = False
 
     def _build_dataset(self, cfg):
+        action_key = cfg.get("action_key", "delta_action")
         return NpyTrajectoryDatasetWrapper(
-            cfg.initial_image_path, enable_kir=self.enable_kir
+            cfg.initial_image_path,
+            enable_kir=self.enable_kir,
+            action_key=action_key,
         )
 
     def _build_pipeline(self):
@@ -138,12 +145,36 @@ class WanEnv(BaseWorldEnv):
 
     def _load_reward_model(self):
         if self.cfg.reward_model.type == "ResnetRewModel":
+            from diffsynth.models.reward_model import ResnetRewModel
+
             rew_model = ResnetRewModel(self.cfg.reward_model.from_pretrained)
         elif self.cfg.reward_model.type == "TaskEmbedResnetRewModel":
+            from diffsynth.models.reward_model import TaskEmbedResnetRewModel
+
             rew_model = TaskEmbedResnetRewModel(
                 checkpoint_path=self.cfg.reward_model.from_pretrained,
                 task_suite_name=self.cfg.task_suite_name,
             )
+        elif self.cfg.reward_model.type == "RoboTwinT5CrossAttn":
+            from rlinf.models.embodiment.reward import RoboTwinT5CrossAttnRewardModel
+
+            t5_model_name = self.cfg.reward_model.get("t5_model_name", "t5-base")
+            rew_model = RoboTwinT5CrossAttnRewardModel.from_pretrained(
+                self.cfg.reward_model.from_pretrained,
+                config={"t5_model_name": t5_model_name},
+            )
+        elif self.cfg.reward_model.type == "QwenVLMProgressRewardModel":
+            from omegaconf import DictConfig
+
+            from rlinf.models.embodiment.reward import QwenVLMProgressRewardModel
+
+            rew_model = QwenVLMProgressRewardModel(DictConfig(self.cfg.reward_model))
+        elif self.cfg.reward_model.type == "LPIPSLastFrameRewardModel":
+            from omegaconf import DictConfig
+
+            from rlinf.models.embodiment.reward import LPIPSLastFrameRewardModel
+
+            rew_model = LPIPSLastFrameRewardModel(DictConfig(self.cfg.reward_model))
         else:
             raise ValueError(f"Unknown reward model type: {self.cfg.reward_model.type}")
         return rew_model
@@ -287,6 +318,7 @@ class WanEnv(BaseWorldEnv):
 
         # Load first frame from each selected episode
         img_tensors = []
+        gt_last_frame_tensors = []
         task_descriptions = []
         init_ee_poses = []
         condition_actions = []
@@ -341,7 +373,7 @@ class WanEnv(BaseWorldEnv):
             )  # [3, condition_frame_length, H, W]
 
             env_condition_action = np.zeros(
-                (self.condition_frame_length, 7), dtype=np.float32
+                (self.condition_frame_length, self.action_dim), dtype=np.float32
             )
 
             if self.reset_gripper_open and self.is_libero_env:
@@ -350,6 +382,11 @@ class WanEnv(BaseWorldEnv):
             # KIR trick: use the last four frames as condition frames, while
             # keeping the reference frame unchanged as the first frame.
             target_items = episode_data.get("target_items", [])
+            if len(target_items) > 0 and "image" in target_items[-1]:
+                gt_last_frame_tensor = target_items[-1]["image"]
+            else:
+                # Fallback for datasets without target items.
+                gt_last_frame_tensor = img_tensor
 
             # first condition frame is the reference frame,
             # so the length of target_items should be condition_frame_length - 1
@@ -376,11 +413,23 @@ class WanEnv(BaseWorldEnv):
                     env_condition_action[target_idx + 1] = target_frame["action"]
 
             img_tensors.append(env_img_tensor)
+            if gt_last_frame_tensor.shape[1:] != self.image_size:
+                gt_last_frame_tensor = gt_last_frame_tensor.unsqueeze(0)
+                gt_last_frame_tensor = F.interpolate(
+                    gt_last_frame_tensor,
+                    size=self.image_size,
+                    mode="bilinear",
+                    align_corners=False,
+                )
+                gt_last_frame_tensor = gt_last_frame_tensor.squeeze(0)
+            gt_last_frame_tensor = self.trans_norm(gt_last_frame_tensor)
+            gt_last_frame_tensors.append(gt_last_frame_tensor)
             condition_actions.append(torch.from_numpy(env_condition_action))
 
         # Stack all environments: [num_envs, 3, condition_frame_length, H, W]
         # [8, 3, 5, 256, 256]
         stacked_imgs = torch.stack(img_tensors, dim=0).to(self.device)
+        self.gt_last_frames = torch.stack(gt_last_frame_tensors, dim=0).to(self.device)
 
         # Reshape to [num_envs, 3, 1, condition_frame_length, H, W] for compatibility
         # [8, 3, 1, 5, 256, 256]
@@ -486,6 +535,78 @@ class WanEnv(BaseWorldEnv):
 
             # Predict rewards with instruction conditioning
             rewards = self.reward_model.predict_rew(extract_chunk_obs, instructions)
+            rewards = rewards.reshape(self.num_envs, self.chunk)
+        elif self.cfg.reward_model.type == "RoboTwinT5CrossAttn":
+            extract_chunk_obs = extract_chunk_obs[
+                :, -self.chunk :, :, :, :, :
+            ]  # [num_envs, chunk, 3, v, h, w]
+            extract_chunk_obs = extract_chunk_obs.reshape(
+                self.num_envs * self.chunk, 3, v, h, w
+            )
+            extract_chunk_obs = extract_chunk_obs.squeeze(
+                2
+            )  # [num_envs * chunk, 3, h, w]
+            extract_chunk_obs = extract_chunk_obs.to(self.device)
+
+            # compute_reward expects [0, 1] and handles ImageNet normalization once.
+            extract_chunk_obs_float = ((extract_chunk_obs + 1.0) / 2.0).float()
+
+            instructions = []
+            for env_idx in range(self.num_envs):
+                task_desc = self.task_descriptions[env_idx]
+                instructions.extend([task_desc] * self.chunk)
+
+            rewards = self.reward_model.compute_reward(
+                extract_chunk_obs_float, task_descriptions=instructions
+            )
+            rewards = rewards.reshape(self.num_envs, self.chunk)
+        elif self.cfg.reward_model.type == "QwenVLMProgressRewardModel":
+            extract_chunk_obs = extract_chunk_obs[
+                :, -self.chunk :, :, :, :, :
+            ]  # [num_envs, chunk, 3, v, h, w]
+            extract_chunk_obs = extract_chunk_obs.reshape(
+                self.num_envs * self.chunk, 3, v, h, w
+            )
+            extract_chunk_obs = extract_chunk_obs.squeeze(
+                2
+            )  # [num_envs * chunk, 3, h, w]
+            extract_chunk_obs = extract_chunk_obs.to(self.device)
+
+            instructions = []
+            for env_idx in range(self.num_envs):
+                task_desc = self.task_descriptions[env_idx]
+                instructions.extend([task_desc] * self.chunk)
+
+            rewards = self.reward_model.compute_reward(
+                extract_chunk_obs, task_descriptions=instructions
+            )
+            rewards = rewards.reshape(self.num_envs, self.chunk)
+        elif self.cfg.reward_model.type == "LPIPSLastFrameRewardModel":
+            extract_chunk_obs = extract_chunk_obs[
+                :, -self.chunk :, :, :, :, :
+            ]  # [num_envs, chunk, 3, v, h, w]
+            extract_chunk_obs = extract_chunk_obs.reshape(
+                self.num_envs * self.chunk, 3, v, h, w
+            )
+            extract_chunk_obs = extract_chunk_obs.squeeze(
+                2
+            )  # [num_envs * chunk, 3, h, w]
+            extract_chunk_obs = extract_chunk_obs.to(self.device)
+
+            if self.gt_last_frames is None:
+                raise ValueError(
+                    "GT last frames are not initialized. Please call reset() before stepping."
+                )
+
+            gt_last_frames = (
+                self.gt_last_frames.unsqueeze(1)
+                .repeat(1, self.chunk, 1, 1, 1)
+                .reshape(self.num_envs * self.chunk, 3, h, w)
+                .to(self.device)
+            )
+            rewards = self.reward_model.compute_reward(
+                extract_chunk_obs, references=gt_last_frames
+            )
             rewards = rewards.reshape(self.num_envs, self.chunk)
         else:
             raise ValueError(f"Unknown reward model type: {self.cfg.reward_model.type}")
@@ -627,8 +748,10 @@ class WanEnv(BaseWorldEnv):
         # Convert to uint8 tensor (keep as tensor, not numpy)
         full_image = full_image.to(torch.uint8)
 
-        # Get states (dummy for now, can be extended)
-        states = torch.zeros((num_envs, 16), device=self.device, dtype=torch.float32)
+        # Dummy state dimension follows the action dimension for OpenPI norm stats.
+        states = torch.zeros(
+            (num_envs, self.action_dim), device=self.device, dtype=torch.float32
+        )
 
         # Get task descriptions
         if hasattr(self, "task_descriptions"):
@@ -684,6 +807,18 @@ class WanEnv(BaseWorldEnv):
         # Get rewards
         chunk_rewards = self._infer_next_chunk_rewards()
         chunk_rewards_tensors = self._calc_step_reward(chunk_rewards)
+
+        if getattr(self.cfg, "print_chunk_rewards", False):
+            with torch.no_grad():
+                raw = chunk_rewards.detach().cpu().numpy()
+                diff = chunk_rewards_tensors.detach().cpu().numpy()
+                for env_idx in range(self.num_envs):
+                    raw_str = ", ".join([f"{v:.4f}" for v in raw[env_idx]])
+                    diff_str = ", ".join([f"{v:.4f}" for v in diff[env_idx]])
+                    print(
+                        f"[chunk={self.elapsed_steps // self.chunk}] env{env_idx} "
+                        f"raw=[{raw_str}] diff=[{diff_str}]"
+                    )
 
         # Estimate success (terminations) based on rewards
         estimated_success = self._estimate_success_from_rewards(chunk_rewards)
@@ -751,6 +886,7 @@ class WanEnv(BaseWorldEnv):
         self.pipe.dit = self.pipe.dit.to("cpu")
         self.reward_model = self.reward_model.to("cpu")
         self.current_obs = recursive_to_device(self.current_obs, "cpu")
+        self.gt_last_frames = recursive_to_device(self.gt_last_frames, "cpu")
         self.prev_step_reward = self.prev_step_reward.cpu()
         self.reset_state_ids = self.reset_state_ids.cpu()
         if self.record_metrics:
@@ -767,6 +903,7 @@ class WanEnv(BaseWorldEnv):
         self.pipe.vae = self.pipe.vae.to(self.device)
         self.reward_model = self.reward_model.to(self.device)
         self.current_obs = recursive_to_device(self.current_obs, self.device)
+        self.gt_last_frames = recursive_to_device(self.gt_last_frames, self.device)
         self.prev_step_reward = self.prev_step_reward.to(self.device)
         self.reset_state_ids = self.reset_state_ids.to(self.device)
         if self.record_metrics:
@@ -779,6 +916,9 @@ class WanEnv(BaseWorldEnv):
         env_state = {
             "current_obs": recursive_to_device(self.current_obs, "cpu")
             if self.current_obs is not None
+            else None,
+            "gt_last_frames": recursive_to_device(self.gt_last_frames, "cpu")
+            if self.gt_last_frames is not None
             else None,
             "task_descriptions": self.task_descriptions,
             "init_ee_poses": self.init_ee_poses,
@@ -801,7 +941,7 @@ class WanEnv(BaseWorldEnv):
         return buffer.getvalue()
 
 
-# PYTHONPATH="/mnt/project_rlinf/jzn/workspace/release/DiffSynth-Studio:$PYTHONPATH" python -m rlinf.envs.world_model.world_model_wan_env
+# PYTHONPATH="/path/to/DiffSynth-Studio:$PYTHONPATH" python -m rlinf.envs.world_model.world_model_wan_env
 if __name__ == "__main__":
     from pathlib import Path
 

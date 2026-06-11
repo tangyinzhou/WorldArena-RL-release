@@ -98,7 +98,7 @@ RLinf 支持使用特定 profiling 工具包装指定的 worker group。通过�
    cluster:
      profiling:
        backend: nsight
-       output_dir: /mnt/public/profiles/my_run
+       output_dir: /path/to/profiles/my_run
 
 
 如何覆盖 worker_groups
