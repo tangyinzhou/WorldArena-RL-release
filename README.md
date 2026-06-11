@@ -1,32 +1,8 @@
-<div align="center">
-  <img src="https://github.com/RLinf/misc/raw/main/pic/logo_white.svg" alt="RLinf-logo" width="600"/>
-</div>
+# World Model Environment Integration Guide
 
-<div align="center">
-<a href="https://arxiv.org/abs/2509.15965"><img src="https://img.shields.io/badge/arXiv-Paper-red?logo=arxiv"></a>
-<a href="https://huggingface.co/RLinf"><img src="https://img.shields.io/badge/HuggingFace-yellow?logo=huggingface&logoColor=white" alt="Hugging Face"></a>
-<a href="https://rlinf.readthedocs.io/en/latest/"><img src="https://img.shields.io/badge/Documentation-Purple?color=8A2BE2&logo=readthedocs"></a>
-<a href="https://rlinf.readthedocs.io/zh-cn/latest/"><img src="https://img.shields.io/badge/中文文档-red?logo=readthedocs"></a>
-<a href="https://deepwiki.com/RLinf/RLinf"><img src="https://img.shields.io/badge/Ask%20DeepWiki-1DA1F2?logo=databricks&logoColor=white&color=00ADEF" alt="Ask DeepWiki"></a>
-<a href="https://github.com/RLinf/misc/blob/main/pic/wechat.jpg?raw=true"><img src="https://img.shields.io/badge/微信-green?logo=wechat&amp"></a>
-</div>
-
-<div align="center">
-
-[![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![简体中文](https://img.shields.io/badge/语言-简体中文-red.svg)](README.zh-CN.md)
-
-</div>
-
-<h1 align="center">
-  <sub>RLinf: Reinforcement Learning Infrastructure for Embodied and Agentic AI</sub>
-</h1>
-
-RLinf is a flexible and scalable open-source RL infrastructure designed for Embodied and Agentic AI. The 'inf' in RLinf stands for `Infrastructure`, highlighting its role as a robust backbone for next-generation training. It also stands for `Infinite`, symbolizing the system’s support for open-ended learning, continuous generalization, and limitless possibilities in intelligence development.
-
-<div align="center">
-  <img src="https://github.com/RLinf/misc/raw/main/pic/overview.svg" alt="RLinf-overview"/>
-</div>
+This guide describes how to train a world model and integrate it into RLinf as
+an environment for policy optimization. The interface is model-agnostic: Wan is
+used only as a concrete example.
 
 ## Path and Privacy Configuration
 
@@ -46,424 +22,998 @@ export ROBOTWIN_PATH=/path/to/RoboTwin
 
 For the world-model training and integration workflow, see [`README_WORLD_MODEL_ENV.md`](README_WORLD_MODEL_ENV.md).
 
+## 1. Goal
 
-## What's NEW!
-- [2026/06] 🔥 RLinf supports reinforcement learning fine-tuning for [GR00T-N1.6](https://github.com/NVIDIA/Isaac-GR00T). Doc: [RL on GR00T-N1.6](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gr00t.html).
-- [2026/06] 🔥 RLinf supports reinforcement learning fine-tuning for Genesis. Doc: [RL on Genesis](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/genesis.html).
-- [2026/05] 🔥 RLinf supports reinforcement learning fine-tuning for ABot-M0. Doc: [RL on ABot-M0 Model](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/abot_m0.html).
-- [2026/05] 🔥 RLinf supports RL training and SFT with Megatron-Bridge actor beckend. Doc: [Megatron-Bridge](https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/extend/mbridge.html).
-- [2026/05] 🔥 RLinf supports AgentLightning for single-agent RL training. Doc: [AgentLightning Calc-X](https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/agentlightning_calc_x.html).
-- [2026/05] 🔥 RLinf supports DreamZero SFT with a refactored training pipeline, achieving nearly **4×** throughput improvement over the official baseline and better convergence. Doc: [DreamZero](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_dreamzero.html)
-- [2026/05] 🔥 RLinf supports GimArm. Doc: [GimArm](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gim_arm.html)
-- [2026/05] 🔥 RLinf supports real-world reinforcement learning with a dexterous hand. Doc: [Franka + Dexterous Hand](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_dexhand.html)
-- [2026/05] 🔥 RLinf supports DM0. In particular, RLinf and Dexbotic enable Lego-style SFT-RL integration. Link: [Dexbotic project link](https://github.com/dexmal/dexbotic/blob/main/docs/RLinfAsRLBackend.md)
-- [2026/04] 🔥 RLinf supports Dexmal DOS-W1 for real-world reinforcement learning. Doc: [Real-World RL on Dexmal DOS-W1](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dosw1.html).
-- [2026/04] 🔥 RLinf supports RECAP (RL with Experience and Corrections via Advantage-conditioned Policies) for offline advantage-based policy optimization. Doc: [RECAP](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/recap.html).
-- [2026/04] 🔥 RLinf now supports offline IQL training on D4RL benchmarks. Doc: [IQL on D4RL](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/iql_d4rl.html), paper: [Offline Reinforcement Learning with Implicit Q-Learning](https://arxiv.org/abs/2110.06169).
-- [2026/04] 🔥 RLinf supports EmbodiChain as an embodied environment for RL, with a reference MLP + PPO CartPole recipe. Doc: [EmbodiChain](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/embodichain.html).
-- [2026/04] 🔥 RLinf supports reinforcement learning fine-tuning for [RoboVerse](https://github.com/RoboVerseOrg/RoboVerse). Doc: [RL on RoboVerse](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/roboverse.html).
-- [2026/04] 🔥 RLinf supports reinforcement learning fine-tuning for [StarVLA](https://github.com/starVLA/starVLA). Doc: [StarVLA](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/starvla.html).
-- [2026/04] 🔥 RLinf now supports HG-DAgger (Human-Gated DAgger) for real-world online training. Doc: [HG-DAgger for Real-World Franka](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/hg-dagger.html).
-- [2026/03] 🔥 RLinf now supports Stereolabs ZED cameras and Robotiq 2F-85 / 2F-140 grippers for Franka real-world RL. Doc: [Franka with ZED & Robotiq](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_zed_robotiq.html).
-- [2026/03] 🎉 RLinf v0.2 is released with major upgrades in Real-World RL and Multi-Agent RL. Release notes: [RLinf v0.2](https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/release.html).
-- [2026/03] 🔥 RLinf supports reinforcement learning fine-tuning for LIBERO-Pro & LIBERO-Plus. Doc: [LIBERO-Pro & LIBERO-Plus](https://rlinf.readthedocs.io/zh-cn/latest/rst_source/examples/embodied/liberoplus_pro.html).
-- [2026/03] 🔥 RLinf supports DAgger for embodied policies. Doc: [DAgger for Embodied Policies](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dagger.html).
-- [2026/03] 🔥 RLinf now supports evaluating and fine-tuning LingBot-VLA within the RoboTwin environment! Doc: [LingBot-VLA](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/lingbotvla.html).
-- [2026/03] 🔥 RLinf supports [FUSCO](https://github.com/infinigence/FUSCO) to accelerate the MoE All-to-All communication used in Megatron. Doc: [FUSCO](https://rlinf.readthedocs.io/en/latest/rst_source/examples/system/fusco.html), paper: [FUSCO: High-Performance Distributed Data Shuffling via Transformation-Communication Fusion](https://arxiv.org/pdf/2512.22036).
-- [2026/03] 🔥 RLinf supports reinforcement learning on multiagents. Website: [WideSeek-R1](https://wideseek-r1.github.io), quickstart: [QuickStart](https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/wideseek_r1/index.html), paper: [WideSeek-R1: Exploring Width Scaling for Broad Information Seeking via Multi-Agent Reinforcement Learning](https://arxiv.org/abs/2602.04634), data: [Training Data](https://huggingface.co/datasets/RLinf/WideSeek-R1-train-data) and [Corpus](https://huggingface.co/datasets/RLinf/WideSeek-R1-Corpus).
-- [2026/03] 🔥 RLinf supports real-world RL with [XSquare](https://x2robot.com) Turtle2 dual-arm robot. Doc: [RL on XSquare Turtle2 in the RealWorld](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/xsquare_turtle2.html).
+RLinf can use a learned world model in place of, or alongside, a simulator. The
+world model receives an initial visual state and a chunk of policy actions, then
+predicts the next visual observations. RLinf uses those observations and a
+reward model to optimize the policy.
 
-<details>
-<summary><b>More updates</b></summary>
+At a high level:
 
-- [2026/02] 🔥 RLinf supports supervised fine-tuning of Vision-Language Models. Doc: [VLM SFT](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_vlm.html).
-- [2026/02] 🔥 RLinf supports [DSRL (Diffusion Steering via Reinforcement Learning)](https://arxiv.org/abs/2506.15799) for Pi0, which steers a pre-trained diffusion policy by training a lightweight SAC agent in the latent noise space. Doc: [DSRL for Pi0](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dsrl.html).
-- [2026/02] 🔥 RLinf supports agentic reinforcement learning on [rStar2](https://github.com/volcengine/verl/pull/3397). Doc: [rStar2](https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/rstar2.html).
-- [2026/02] 🔥 RLinf supports sim-real co-training for π₀ and π₀.₅. Doc: [Sim-Real Co-Training](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/co_training.html).
-- [2026/02] 🔥 RLinf officially supports world-model-based reinforcement learning fine-tuning for VLA. Doc: [WoVR](https://rlinf.readthedocs.io/en/latest/rst_source/publications/wovr.html), paper: [WoVR: World Models as Reliable Simulators for Post-Training VLA Policies with RL](https://arxiv.org/abs/2602.13977).
-- [2026/02] 🔥 RLinf supports reinforcement learning fine-tuning for VLA based on [Wan World Model](https://github.com/RLinf/diffsynth-studio). Doc: [RL on Wan World Model](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/wan.html).
-- [2026/02] 🔥 RLinf is now available on [PyPI](https://pypi.org/project/rlinf/) for installation via pip as a library. Doc: [Installation as a Library](https://rlinf.readthedocs.io/en/latest/rst_source/start/installation.html#install-as-library).
-- [2026/02] 🔥 The Technical Report of our realworld online learning system [RLinf-USER: A Unified and Extensible System for Real-World Online Policy Learning in Embodied AI](https://arxiv.org/abs/2602.07837) is released. Doc: [RLinf-USER](https://rlinf.readthedocs.io/en/latest/rst_source/publications/rlinf_user.html).
-- [2026/02] 🔥 RLinf supports reinforcement learning fine-tuning for [Dexbotic](https://github.com/dexmal/dexbotic). Doc: [RL on Dexbotic Model](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dexbotic.html).
-- [2026/02] 🔥 RLinf supports reinforcement learning with [GSEnv](https://github.com/chenkang455/ManiSkill-GS) for Real2Sim2Real. Doc: [RL with GSEnv](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gsenv.html).
-- [2026/01] 🔥 RLinf supports reinforcement learning fine-tuning for [OpenSora World Model](https://github.com/hpcaitech/Open-Sora). Doc: [RL on OpenSora World Model](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/opensora.html).
-- [2026/01] 🔥 RLinf supports reinforcement learning fine-tuning for [RoboTwin](https://github.com/robotwin-Platform/RoboTwin). Doc: [RL on RoboTwin](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/robotwin.html).
-- [2026/01] 🔥 RLinf supports SAC training for flow matching policy. Doc: [SAC-Flow](https://rlinf.readthedocs.io/zh-cn/latest/rst_source/examples/embodied/sac_flow.html), paper: [SAC Flow: Sample-Efficient Reinforcement Learning of Flow-Based Policies via Velocity-Reparameterized Sequential Modeling](https://arxiv.org/abs/2509.25756).
-- [2025/12] 🔥 RLinf supports agentic reinforcement learning on [Search-R1](https://github.com/PeterGriffinJin/Search-R1). Doc: [Search-R1](https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/searchr1.html).
-- [2025/12] 🔥 RLinf v0.2-pre is open-sourced. We support real-world RL with Franka. Doc: [RL on Franka in the RealWorld](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka.html).
-- [2025/12] 🔥 RLinf supports reinforcement learning fine-tuning for [RoboCasa](https://github.com/robocasa/robocasa). Doc: [RL on Robocasa](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/robocasa.html).
-- [2025/12] 🎉 RLinf official release of [v0.1](https://github.com/RLinf/RLinf/releases/tag/v0.1).
-- [2025/11] 🔥 RLinf supports reinforcement learning fine-tuning for [CALVIN](https://github.com/mees/calvin). Doc: [RL on CALVIN](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/calvin.html).
-- [2025/11] 🔥 RLinf supports reinforcement learning fine-tuning for [IsaacLab](https://github.com/isaac-sim/IsaacLab). Doc: [RL on IsaacLab](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/isaaclab.html). 
-- [2025/11] 🔥 RLinf supports reinforcement learning fine-tuning for [GR00T-N1.5](https://github.com/NVIDIA/Isaac-GR00T). Doc: [RL on GR00T-N1.5](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gr00t.html).
-- [2025/11] 🔥 RLinf supports reinforcement learning fine-tuning for [Metaworld](https://github.com/Farama-Foundation/Metaworld). Doc: [RL on Metaworld](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/metaworld.html).
-- [2025/11] 🔥 RLinf supports reinforcement learning fine-tuning for [Behavior 1k](https://github.com/StanfordVL/BEHAVIOR-1K). Doc: [RL on Behavior 1k](https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/behavior.html).
-- [2025/11] Add lora support to π₀ and π₀.₅.
-- [2025/10] 🔥 RLinf supports reinforcement learning fine-tuning for π₀ and π₀.₅! Doc: [RL on π₀ and π₀.₅ Models](https://rlinf.readthedocs.io/en/latest/rst_source/publications/pi_rl.html), paper: [RL fine-tuning for π₀ and π₀.₅ technical report](https://arxiv.org/abs/2510.25889). The report on πRL by [Machine Heart](https://mp.weixin.qq.com/s/dFlpmqmE0qfhOQmGG25X9g) and [RoboTech](https://mp.weixin.qq.com/s/S51P-Y1UYXzumnZzon2N1g) are also released.
-- [2025/10] 🔥 RLinf now officially supports online reinforcement learning! Doc: [coding_online_rl](https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/coding_online_rl.html), and the report [The first open-source agent online RL framework RLinf-Online](https://mp.weixin.qq.com/s/jmohmDokuWLhQHFueSHZIQ) is also published.
-- [2025/10] 🔥 The RLinf algorithm technical report is officially released. Doc: [RLinf-VLA](https://rlinf.readthedocs.io/en/latest/rst_source/publications/rlinf_vla.html), paper: [RLinf-VLA: A Unified and Efficient Framework for VLA+RL Training](https://arxiv.org/abs/2510.06710).
-- [2025/09] 🔥 Our paper [RLinf: Flexible and Efficient Large-scale Reinforcement Learning via Macro-to-Micro Flow Transformation](https://arxiv.org/abs/2509.15965) is officially released. Doc: [RLinf](https://rlinf.readthedocs.io/en/latest/rst_source/publications/rlinf_system.html), and the [Machine Heart report on RLinf](https://mp.weixin.qq.com/s/Xtv4gDu3lhDDGadLrzt6Aw) is also published.
-- [2025/08] RLinf is open-sourced. The formal v0.1 will be released soon.
+```text
+raw robot trajectories
+  -> world-model training dataset
+  -> trained world-model checkpoint
+  -> RLinf world-model environment
+  -> policy rollout and RL update
+```
 
-</details>
+The world model can run in either of two modes:
 
-## Key Features
+- **In-process env**: the world model is loaded directly inside the RLinf env worker.
+- **HTTP env**: the world model runs as a separate server, and RLinf talks to it through a proxy env.
 
-RLinf has high flexibility to support diverse RL training workflows (PPO, GRPO, SAC and so on), while hiding the complexity of distributed programming. Users can easily scale RL training to a large number of GPU nodes without modifying code, meeting the increasing demand of computation for RL training.
+## 2. Components
 
-The high flexibility allows RLinf to explore more efficient scheduling and execution. The hybrid execution mode for embodied RL achieves up to **2.434×** throughput compared to existing frameworks.
+A new world-model integration usually needs these pieces:
 
-Multiple Backend Integrations
+```text
+World-model project
+  - data encoder
+  - training script
+  - inference/checkpoint loader
 
-- FSDP + HuggingFace/SGLang/vLLM: rapid adaptation to new models and algorithms, ideal for beginners and fast prototyping.
-- Megatron + SGLang/vLLM: optimized for large-scale training, delivering maximum efficiency for expert users with demanding workloads.
+RLinf
+  - env implementation
+  - optional HTTP server
+  - optional HTTP proxy env
+  - action conversion logic
+  - env config
+  - training config
+```
 
-## Examples
+For the existing Wan example, these files are relevant:
 
-### Embodied AI
+```text
+diffsynth-studio/
+  examples/wanvideo/model_training/encode_vla_to_rlinf.py
+  examples/wanvideo/model_training/train_rlinf.py
 
-RLinf supports SFT, simulation RL, and real-world RL for World Action Models (WAM) and Vision-Language-Action Models (VLA). The current support list is as follows:
+rlinf/envs/world_model/
+  world_model_wan_env.py
+  wan_http_server.py
+  world_model_wan_http_env.py
 
-<table style="width: 100%; table-layout: auto; border-collapse: collapse;">
-  <thead align="center" valign="bottom">
-    <tr>
-      <th style="min-width: 120px; text-align: left;">Simulators</th>
-      <th style="min-width: 120px;">Models</th>
-      <th style="min-width: 120px;">Algorithms</th>
-    </tr>
-  </thead>
-  <tbody valign="top">
-    <tr>
-      <td style="text-align: left; padding-left: 8px;">
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/maniskill.html">ManiSkill</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/libero.html">LIBERO</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/liberoplus_pro.html">LIBERO-Pro & LIBERO-Plus</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/robotwin.html">RoboTwin</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/roboverse.html">RoboVerse</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/behavior.html">BEHAVIOR</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/metaworld.html">MetaWorld</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/isaaclab.html">IsaacLab</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/calvin.html">CALVIN</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/robocasa.html">RoboCasa</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/frankasim.html">Franka-Sim</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/embodichain.html">EmbodiChain</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/genesis.html">Genesis</a> ✅</li>
-          <li>More...</li>
-        </ul>
-      </td>
-      <td>
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li><b>VLA</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/pi0.html">π₀</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/pi0.html">π₀.₅</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/maniskill.html">OpenVLA</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/lingbotvla.html">LingBot-VLA</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/libero.html">OpenVLA-OFT</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/abot_m0.html">ABot-M0</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gr00t.html">GR00T (N1.5, N1.6)</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dexbotic.html">Dexbotic</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/starvla.html">StarVLA</a> ✅</li>
-          </ul>
-          <li><b>VLM</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_vlm.html">Qwen2.5-VL</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_vlm.html">Qwen3-VL</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_vlm.html">Qwen3-VL-MoE</a> ✅</li>
-          </ul>
-          <li><b>World Model</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/opensora.html">OpenSora</a> ✅</li>
-          </ul>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/wan.html">Wan</a> ✅</li>
-          </ul>
-          <li><b>Custom Models</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/mlp.html">MLP-Policy</a> ✅</li>
-            <li>CNN-Policy ✅</li>
-          </ul>
-          <li><b>Reward Model</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_reward_model.html">ResNet</a> ✅</li>
-          </ul>
-          <li><b>World Action Model</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_dreamzero.html">DreamZero</a> ✅</li>
-          </ul>       
-        </ul>
-      </td>
-      <td>
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li><b>RL Algos</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/iql.html">IQL</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/grpo.html">GRPO</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/ppo.html">PPO</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/async_ppo.html">Async PPO</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/dapo.html">DAPO</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/reinforce.html">Reinforce++</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/sac.html">SAC</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/crossq.html">CrossQ</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/rlalg/rlpd.html">RLPD</a> ✅</li>
-            <li><a href="https://arxiv.org/abs/2509.25756">SAC-Flow</a> ✅</li>
-            <li><a href="https://arxiv.org/abs/2506.15799">DSRL</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/recap.html">RECAP (CFG)</a> ✅</li>
-          </ul>
-          <li><b>SFT</b></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_openpi.html">Full-parameter SFT</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_openpi.html">LoRA SFT</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/sft_vlm.html">VLM SFT</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dagger.html">DAgger</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/hg-dagger.html">HG-DAgger</a> ✅</li>
-          </ul>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
+examples/embodiment/config/env/
+  wan_robotwin_adjust_bottle_http.yaml
 
-<table style="width: 100%; table-layout: auto; border-collapse: collapse;">
-  <thead align="center" valign="bottom">
-    <tr>
-      <th style="min-width: 120px;">Real-world Robotics</th>
-      <th style="min-width: 120px;">Data Collection</th>
-    </tr>
-  </thead>
-  <tbody valign="top">
-    <tr>
-      <td>
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka.html">Franka Arm</a></li>
-          <ul>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka.html">Intel RealSense</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_zed_robotiq.html">Stereolabs ZED</a> ✅</li>
-            <li>Lumos Camera ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka.html">Franka Hand</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_dexhand.html">Ruiyan Hand</a> ✅</li>
-            <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_zed_robotiq.html">Robotiq 2F-85 / 2F-140</a> ✅</li>
-          </ul>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/xsquare_turtle2.html">XSquare Turtle2</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/tutorials/embodied/data_collection.html">Dual-franka</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/dosw1.html">DOS-W1</a> ✅</li>
-          <li><a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gim_arm.html">GimArm</a> ✅</li>
-          <li>More...</li>
-        </ul>
-      </td>
-      <td>
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka_gello.html">
-              GELLO
-            </a> ✅
-          </li>
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/franka.html">
-              SpaceMouse
-            </a> ✅
-          </li>
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/embodied/gim_arm.html">
-              PICO VR
-            </a> ✅
-          </li>          
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
+examples/embodiment/config/
+  wan_robotwin_adjust_bottle_http_grpo_openpi_pi05.yaml
+```
 
-### Agentic AI
+## 3. Paths and Privacy
 
-<table style="width: 100%; table-layout: auto; border-collapse: collapse;">
-  <thead align="center" valign="bottom">
-    <tr>
-      <th style="min-width: 200px;">Single-Agent</th>
-      <th style="min-width: 200px;">Multi-Agent</th>
-    </tr>
-  </thead>
-  <tbody valign="top">
-    <tr>
-      <td>
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/searchr1.html">
-              SearchR1
-            </a> ✅
-          </li>
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/rstar2.html">
-              rStar2
-            </a> ✅
-          </li>
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/agentlightning_calc_x.html">
-              AgentLightning Calc-X
-            </a> ✅
-          </li>
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/coding_online_rl.html">
-              Online Coder
-            </a> ✅
-          </li>
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/reasoning.html">
-              Math Reasoning RL
-            </a> ✅
-          </li>
-        </ul>
-      </td>
-      <td>
-        <ul style="margin-left: 0; padding-left: 16px;">
-          <li>
-            <a href="https://rlinf.readthedocs.io/en/latest/rst_source/examples/agentic/wideseek_r1/index.html">
-              WideSeek-R1
-            </a> ✅
-          </li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-</table>
+Do not commit local machine paths, usernames, private mount points, API keys, or
+organization-internal storage locations. Use environment variables or documented
+placeholders instead.
 
+Recommended variables:
 
-## Quick Start
-**Installation:** Users can refer to our [installation guide](https://rlinf.readthedocs.io/en/latest/rst_source/start/installation.html) to install RLinf. We recommend users to use our provided docker image (i.e., [Installation Method 1](https://rlinf.readthedocs.io/en/latest/rst_source/start/installation.html#installation-method-1-docker-image)), as the environment and dependencies of embodied RL are complex.
+```bash
+export RLINF_ROOT=/path/to/RLinf
+export WORLD_MODEL_ROOT=/path/to/world-model-project
+export WAN_PATH=${RLINF_ROOT}/diffsynth-studio
+export RAW_DATA_ROOT=/path/to/raw/robot_trajectories
+export WM_DATA_ROOT=/path/to/encoded_world_model_data
+export WAN_ROBOTWIN_ADJUST_BOTTLE_CKPT=/path/to/RLinf-Wan-RobotWin-AdjustBottle
+export WAN_ROBOTWIN_CLICK_BELL_CKPT=/path/to/RLinf-Wan-RobotWin-ClickBell
+export OPENPI_CKPT_PATH=/path/to/openpi-checkpoint
+export ROBOTWIN_REWARD_MODEL_PATH=/path/to/robotwin_reward_model.pth
+export T5_MODEL_PATH=/path/to/t5-base
+export ROBOTWIN_PATH=/path/to/RoboTwin
+```
 
-**Run a simple example:** After setting up the environment, users can run a simple example of embodied RL with ManiSkill3 simulator following [this document](https://rlinf.readthedocs.io/en/latest/rst_source/start/vla.html).
+Open-source configs should prefer Hydra environment interpolation:
 
-**SOTA RL Training Reproduction:** RLinf provides end-to-end recipes that reproduce or match **state-of-the-art (SOTA) RL results** out of the box—users can directly run our configs and scripts to obtain SOTA performance without custom engineering. Check out our [example gallery](https://rlinf.readthedocs.io/en/latest/rst_source/examples/index.html) for more details.
+```yaml
+model_path: ${oc.env:OPENPI_CKPT_PATH,/path/to/openpi-checkpoint}
+reward_model:
+  from_pretrained: ${oc.env:ROBOTWIN_REWARD_MODEL_PATH,/path/to/reward_model.pth}
+```
 
+Before publishing, scan for:
 
-## Awesome Community Projects with RLinf
-We are excited to see a growing ecosystem of projects building on top of or integrate with RLinf, spanning embodied AI, robotics, and long-horizon agentic systems. Here are some awesome community projects:
-- [i4h-workflows](https://github.com/isaac-for-healthcare/i4h-workflows/tree/main/workflows/rheo): NVIDIA team open sourced RL-based workflow built on Isaac ecosystem, integrating RLinf for healthcare-oriented embodied intelligence.
-- [pi-StepNFT](https://github.com/wangst0181/pi-StepNFT): Extends RLinf for step-level training and optimization of π-series VLA models.
-- [Dexbotic](https://github.com/dexmal/dexbotic): A robotics + RL system integrating RLinf for scalable training and deployment of embodied agents.
-- [RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin): A digital twin + robotics platform leveraging RLinf for large-scale embodied RL training.
-- [IsaacLab](https://github.com/isaac-sim/IsaacLab/tree/develop/scripts/reinforcement_learning/rlinf): Official integration of RLinf within IsaacLab, enabling seamless reinforcement learning workflows on top of NVIDIA Isaac Sim based robotics environments.
-- [RISE](https://github.com/OpenDriveLab/RISE): A robot reinforcement learning framework based on a compositional world model, using RLinf for online reinforcement learning.
+```text
+private absolute paths
+usernames
+API keys and tokens
+internal hostnames or mount points
+private dataset names that should not be public
+```
 
-💡 Want to feature your project here? Open a PR and we’ll be happy to include it!
+## 4. Data Contract
 
-## Adoption
-RLinf is a production-grade, open-source reinforcement learning framework for embodied AI. It is being adopted by leading companies and startups across AI infrastructure and robotics, including AgiBot, X Square Robot, PsiBot, Dexmal, Moore Threads, D-Robotics, DexForce, YinWang, Robbyant and GigaAI.
+The raw data format is world-model specific, but it should contain enough
+information to train action-conditioned dynamics:
 
-<div align="center">
-  <img src="https://github.com/RLinf/misc/raw/main/pic/adoption_logos/adoption.png" alt="adoption"/>
-</div>
+- visual observations
+- robot states, if needed
+- action vectors
+- task descriptions or language instructions, if needed
+- episode boundaries
 
-✨ If your organization is using RLinf, feel free to reach out or submit a PR to be listed here.
+A recommended raw layout is:
 
+```text
+${RAW_DATA_ROOT}/
+  <data_source>/
+    <task_name>/
+      <split_or_collection_name>/
+        data/
+          episode*.hdf5
+        instructions/
+          episode*.json
+        video/
+          episode*.mp4
+```
 
-# CI Test Status
-RLinf has comprehensive CI tests for both the core components (via unit tests) and end-to-end RL training workflows of embodied, agent, and reasoning scenarios.
-Below is the summary of the CI test status of the main branch:
+The data encoder should convert raw trajectories into the format expected by
+the world-model trainer. A minimal action-conditioned video dataset usually has:
 
-| Test Name | Status |
-| -------- | ------ |
-| unit-tests | <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/RLinf/RLinf/ci-tests.yml?label=Status"> |
-| agent-reason-e2e-tests | <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/RLinf/RLinf/ci-tests.yml?label=Status"> |
-| embodied-e2e-tests | <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/RLinf/RLinf/ci-tests.yml?label=Status"> |
-| scheduler-tests | <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/RLinf/RLinf/ci-tests.yml?label=Status"> |
+```text
+${WM_DATA_ROOT}/<task_name>/
+  train_data/
+    <source>/<episode>/
+      frames.npy
+      actions.npy
+  val_data/
+    <source>/<episode>/
+      frames.npy
+      actions.npy
+```
 
-## Contribution Guidelines
-We welcome contributions to RLinf. Please read [contribution guide](https://github.com/RLinf/RLinf?tab=contributing-ov-file#contributing-to-rlinf) before taking action. Thank the following contributors and welcome more developers to join us on this open source project.
+The exact filenames can differ, but document them clearly. The important part is
+that the training script and env reset code agree on frame and action shapes.
 
-<a href="https://github.com/RLinf/RLinf/graphs/contributors"><img src="https://stg.contrib.rocks/image?repo=RLinf/RLinf&max=240&columns=18" /></a>
+### Wan Example
 
-## Citation and Acknowledgement
+The Wan RoboTwin encoder reads raw HDF5 trajectories with:
 
-If you find **RLinf** helpful, please cite the paper:
+```text
+observation/head_camera/rgb   # JPEG bytes per frame
+joint_action/vector           # [T, 14] action vector
+```
 
-```bibtex
-@article{yu2025rlinf,
-  title={RLinf: Flexible and Efficient Large-scale Reinforcement Learning via Macro-to-Micro Flow Transformation},
-  author={Yu, Chao and Wang, Yuanqing and Guo, Zhen and Lin, Hao and Xu, Si and Zang, Hongzhi and Zhang, Quanlu and Wu, Yongji and Zhu, Chunyang and Hu, Junhao and others},
-  journal={arXiv preprint arXiv:2509.15965},
-  year={2025}
+It writes:
+
+```text
+rgb.npy       # [T, 1, H, W, 3] uint8
+actions.npy   # [T, 1, action_dim] float32
+```
+
+Example:
+
+```bash
+cd ${WORLD_MODEL_ROOT}
+
+python examples/wanvideo/model_training/encode_vla_to_rlinf.py \
+  --source-root ${RAW_DATA_ROOT} \
+  --output-root ${WM_DATA_ROOT} \
+  --tasks adjust_bottle \
+  --resize 256 256 \
+  --workers 32
+```
+
+## 5. Training Contract
+
+Every world-model trainer should clearly define:
+
+- input dataset path
+- frame window length
+- action dimension
+- image size
+- base model or pretrained checkpoint path
+- output checkpoint path
+
+For chunk-based RL environments, the frame window should match:
+
+```text
+num_frames = condition_frame_length + action_chunk_length
+```
+
+For example, if the policy outputs 8 actions per chunk and the world model uses
+5 condition frames:
+
+```text
+num_frames = 5 + 8 = 13
+```
+
+### Wan Example
+
+Wan training uses `RLinfNpyDataset`. The trainer reads:
+
+```text
+${dataset_base_path}/train_data
+${dataset_base_path}/val_data
+```
+
+Example:
+
+```bash
+cd ${WORLD_MODEL_ROOT}
+
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 accelerate launch \
+  --config_file examples/wanvideo/model_training/full/accelerate_config_14B.yaml \
+  examples/wanvideo/model_training/train_rlinf.py \
+  --height 256 \
+  --width 256 \
+  --num_frames 13 \
+  --dataset RLinfNpyDataset \
+  --dataset_base_path ${WM_DATA_ROOT}/adjust_bottle \
+  --learning_rate 1e-5 \
+  --num_epochs 100000 \
+  --trainable_models dit \
+  --extra_inputs "input_image,action" \
+  --output_path outputs/adjust_bottle
+```
+
+## 6. Runtime Checkpoint Layout
+
+RLinf should not depend on training-time output conventions directly. Prepare a
+runtime checkpoint directory with the files required for inference and reset:
+
+```text
+${WM_CKPT_DIR}/
+  model checkpoint files
+  tokenizer/config files, if needed
+  reset_dataset/
+```
+
+The reset dataset is separate from the training dataset. It is used by RLinf to
+choose initial states and task metadata for rollout.
+
+Recommended reset sample contents:
+
+- initial condition frames
+- condition actions
+- task description
+- initial robot state, if needed
+- reference or target frame, if the reward model needs it
+
+### Wan Example
+
+The current Wan env expects:
+
+```text
+${WM_CKPT_DIR}/
+  dit_model.safetensors
+  Wan2.2_VAE.pth
+  dataset/
+    episode*.npy
+```
+
+The RLinf config points to:
+
+```yaml
+wm_ckpt_path: ${oc.env:WM_CKPT_DIR}
+model_path: ${.wm_ckpt_path}/dit_model.safetensors
+vae_path: ${.wm_ckpt_path}/Wan2.2_VAE.pth
+reset_dataset_path: ${.wm_ckpt_path}/dataset/
+```
+
+The actual Wan config names are:
+
+```yaml
+wan_wm_hf_ckpt_path: ${oc.env:WM_CKPT_DIR}
+model_path: ${.wan_wm_hf_ckpt_path}/dit_model.safetensors
+VAE_path: ${.wan_wm_hf_ckpt_path}/Wan2.2_VAE.pth
+initial_image_path: ${.wan_wm_hf_ckpt_path}/dataset/
+```
+
+## 7. RLinf Env Interface
+
+A world-model env should expose the same high-level interface expected by RLinf:
+
+```python
+reset() -> tuple[dict, dict]
+
+chunk_step(actions) -> tuple[
+    list[dict],      # obs_list
+    Tensor,          # chunk_rewards, [num_envs, chunk]
+    Tensor,          # terminations, [num_envs, chunk]
+    Tensor,          # truncations, [num_envs, chunk]
+    list[dict],      # infos_list
+]
+```
+
+The observation dict must match the policy input adapter. For an image policy, a
+typical observation is:
+
+```python
+{
+    "main_images": ...,        # [B, H, W, C], uint8
+    "wrist_images": ...,       # optional
+    "states": ...,             # [B, state_dim]
+    "task_descriptions": ...,  # list[str]
 }
 ```
 
-If you use RL+VLA in RLinf, you can also cite our technical report and empirical study paper:
+The env is responsible for:
 
-```bibtex
-@article{zang2025rlinf,
-  title={RLinf-VLA: A Unified and Efficient Framework for VLA+ RL Training},
-  author={Zang, Hongzhi and Wei, Mingjie and Xu, Si and Wu, Yongji and Guo, Zhen and Wang, Yuanqing and Lin, Hao and Shi, Liangzhi and Xie, Yuqing and Xu, Zhexuan and others},
-  journal={arXiv preprint arXiv:2510.06710},
-  year={2025}
+- sampling or receiving reset states
+- preparing model condition frames
+- sending action chunks to the world model
+- wrapping predicted frames into policy observations
+- computing or delegating rewards
+- producing termination and truncation flags
+
+## 8. HTTP Env Interface
+
+For a decoupled deployment, split the system into:
+
+- **env-side server**: owns the heavy world model and GPU inference.
+- **host-side proxy env**: owns RLinf-facing reset, reward, and training logic.
+
+Minimal HTTP endpoints:
+
+```text
+GET  /health
+POST /reset
+POST /chunk_step
+```
+
+Minimal `/reset` payload:
+
+```text
+condition frames
+condition actions
+task descriptions
+optional states or metadata
+```
+
+Minimal `/chunk_step` payload:
+
+```text
+actions  # [num_envs, action_chunk, action_dim]
+```
+
+Minimal `/chunk_step` response:
+
+```text
+predicted frames or current observation state
+elapsed step count
+optional model diagnostics
+```
+
+The transport format is replaceable. The current minimal implementation uses
+pickle + base64 in JSON for simplicity. For production, use a safer and faster
+format such as msgpack, Arrow, shared-memory tensors, object storage references,
+or streaming.
+
+### Wan HTTP Example
+
+Start the world-model server:
+
+```bash
+cd ${RLINF_ROOT}
+
+WORLD_MODEL_PATH=${RLINF_ROOT}/diffsynth-studio
+WAN_PATH=${WORLD_MODEL_PATH} \
+ROBOTWIN_PATH=${ROBOTWIN_PATH} \
+  bash examples/embodiment/run_wan_http_server.sh \
+  env/wan_robotwin_adjust_bottle_http
+```
+
+Start host-side RL training in another terminal:
+
+```bash
+cd ${RLINF_ROOT}
+
+WAN_PATH=${RLINF_ROOT}/diffsynth-studio \
+ROBOTWIN_PATH=${ROBOTWIN_PATH} \
+  bash examples/embodiment/run_embodiment.sh \
+  wan_robotwin_adjust_bottle_http_grpo_openpi_pi05 ALOHA
+```
+
+## 9. Reward Model
+
+Reward computation can be placed in either the world-model process or the host
+process. For RL training, keeping reward computation on the host side is often
+easier because it avoids coupling the world-model server to task-specific
+reward code.
+
+A reward model should expose a simple method such as:
+
+```python
+compute_reward(observations, **kwargs) -> Tensor
+```
+
+Common reward inputs:
+
+- predicted frames
+- target or reference frames
+- task descriptions
+- robot states
+- action chunks
+
+### Wan Example
+
+The current HTTP Wan path keeps reward on the host side. The server only
+generates frames. The host-side proxy env receives generated frames, then calls
+the configured reward model.
+
+Example config:
+
+```yaml
+reward_model:
+  type: RoboTwinT5CrossAttn
+  from_pretrained: /path/to/reward_model.pth
+  t5_model_name: /path/to/t5-base
+```
+
+## 10. Registering a New World Model
+
+To add a new world model:
+
+1. Add an env class under `rlinf/envs/world_model/`.
+2. Register a new `env_type` in `rlinf/envs/__init__.py`.
+3. Add action conversion logic in `rlinf/envs/action_utils.py` if needed.
+4. Add an env config under `examples/embodiment/config/env/`.
+5. Add a training config under `examples/embodiment/config/`.
+6. Add an optional HTTP server and proxy env if the model should run out of process.
+
+Example env type names:
+
+```text
+my_world_model
+my_world_model_http
+```
+
+Example config skeleton:
+
+```yaml
+env_type: my_world_model_http
+task_suite_name: my_task
+wm_env_type: robotwin
+
+total_num_envs: 2
+group_size: 2
+max_episode_steps: 8
+max_steps_per_rollout_epoch: 8
+
+model_path: /path/to/world_model_checkpoint
+reset_dataset_path: /path/to/reset_dataset
+
+condition_frame_length: 5
+chunk: 8
+num_frames: 13
+image_size: [256, 256]
+action_dim: 14
+
+http:
+  server_url: http://127.0.0.1:18080
+  timeout: 600.0
+```
+
+## 11. Validation Checklist
+
+Before running long RL jobs, verify:
+
+- raw data can be encoded
+- encoded train/val dataset can be loaded by the world-model trainer
+- trained checkpoint can be loaded for inference
+- reset dataset can be loaded by RLinf
+- `num_frames == condition_frame_length + chunk`
+- policy action dimension matches world-model action dimension
+- `reset()` returns policy-compatible observations
+- `chunk_step()` returns rewards and done flags with expected shapes
+- HTTP `/health` returns OK, if using server mode
+- HTTP `/reset` and `/chunk_step` return OK, if using server mode
+- a smoke RL run reaches at least one training step
+
+Expected smoke-test signals:
+
+```text
+POST /reset 200 OK
+POST /chunk_step 200 OK
+Global Step: 1/1
+```
+
+## 12. Open-Source Checklist
+
+Before publishing a world-model integration:
+
+- replace private absolute paths with environment variables
+- remove API keys and credentials
+- document raw data schema
+- document encoded data schema
+- document checkpoint layout
+- provide a minimal config
+- provide a smoke-test command
+- isolate model-specific code behind a clear env or HTTP interface
+- include a toy dataset or mock world model for CI when possible
+# World Model Training and Environment Integration
+
+This document describes how to train a world model and plug it into RLinf as an
+RL environment. Wan is used as the concrete example, but the same contract can
+be reused by another world model.
+
+## 1. Overall Flow
+
+```text
+Raw robot trajectories
+  -> encode into world-model training format
+  -> train world model
+  -> export checkpoint + reset dataset
+  -> configure RLinf env
+  -> run policy RL against the world-model env
+```
+
+For Wan + RoboTwin, the current split is:
+
+- `diffsynth-studio/`: Wan training, inference, and checkpoint loading code.
+- `rlinf/envs/world_model/world_model_wan_env.py`: in-process Wan env.
+- `rlinf/envs/world_model/wan_http_server.py`: env-side HTTP Wan server.
+- `rlinf/envs/world_model/world_model_wan_http_env.py`: host-side HTTP proxy env.
+- `examples/embodiment/config/env/wan_robotwin_adjust_bottle_http.yaml`: minimal HTTP env config.
+- `examples/embodiment/config/wan_robotwin_adjust_bottle_http_grpo_openpi_pi05.yaml`: minimal GRPO training config.
+
+## 2. Recommended Directory Variables
+
+Use environment variables instead of hard-coded local paths:
+
+```bash
+export RLINF_ROOT=/path/to/RLinf
+export WAN_PATH=${RLINF_ROOT}/diffsynth-studio
+export RAW_DATA_ROOT=/path/to/raw/robotwin_trajectories
+export ENCODED_DATA_ROOT=${WAN_PATH}/encoded_data
+export WM_CKPT_DIR=${WAN_PATH}/RLinf-Wan-RobotWin-AdjustBottle
+export ROBOTWIN_PATH=/path/to/RoboTwin
+```
+
+`WAN_PATH` must be prepended to `PYTHONPATH` when running Wan training or RLinf
+with Wan:
+
+```bash
+export PYTHONPATH=${WAN_PATH}:${RLINF_ROOT}:${ROBOTWIN_PATH}:${PYTHONPATH}
+```
+
+## 3. Raw Data Format
+
+Wan training starts from raw robot trajectory files, not from encoded world-model
+training tensors.
+
+For the RoboTwin example, the encoder expects this layout:
+
+```text
+${RAW_DATA_ROOT}/
+  <vla_source>/
+    <task_name>/
+      demo_clean/
+        data/
+          episode*.hdf5
+        scene_info.json
+        instructions/
+          episode*.json
+        video/
+          episode*.mp4
+```
+
+Each `episode*.hdf5` should contain:
+
+```text
+observation/head_camera/rgb   # JPEG bytes per frame
+joint_action/vector           # [T, 14] float action vector
+```
+
+The current Wan RoboTwin encoder supports sources such as:
+
+```text
+10radiodata_10000
+fulldata_40000
+ref
+```
+
+and tasks such as:
+
+```text
+adjust_bottle
+click_bell
+```
+
+## 4. Encode Raw Data
+
+The encoder converts raw HDF5 trajectories into `RLinfNpyDataset`, which is
+consumed by Wan training.
+
+```bash
+cd ${WAN_PATH}
+
+python examples/wanvideo/model_training/encode_vla_to_rlinf.py \
+  --source-root ${RAW_DATA_ROOT} \
+  --output-root ${ENCODED_DATA_ROOT} \
+  --tasks adjust_bottle \
+  --vlas 10radiodata_10000 fulldata_40000 ref \
+  --resize 256 256 \
+  --workers 32
+```
+
+The output layout is:
+
+```text
+${ENCODED_DATA_ROOT}/adjust_bottle/
+  train_data/
+    <vla_source>/<episode>/
+      rgb.npy       # [T, 1, H, W, 3] uint8
+      actions.npy   # [T, 1, 14] float32
+  val_data/
+    <vla_source>/<episode>/
+      rgb.npy
+      actions.npy
+```
+
+## 5. Train Wan
+
+Wan training uses the encoded dataset above. A full training command is usually
+wrapped by a script under:
+
+```text
+${WAN_PATH}/examples/wanvideo/model_training/full/
+```
+
+For example:
+
+```bash
+cd ${WAN_PATH}
+
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 accelerate launch \
+  --config_file examples/wanvideo/model_training/full/accelerate_config_14B.yaml \
+  examples/wanvideo/model_training/train_rlinf.py \
+  --height 256 \
+  --width 256 \
+  --num_frames 13 \
+  --dataset RLinfNpyDataset \
+  --dataset_base_path ${ENCODED_DATA_ROOT}/adjust_bottle \
+  --model_paths '[
+    ["'${WAN_PATH}'/Wan2.2-TI2V-5B/diffusion_pytorch_model-00001-of-00003.safetensors",
+     "'${WAN_PATH}'/Wan2.2-TI2V-5B/diffusion_pytorch_model-00002-of-00003.safetensors",
+     "'${WAN_PATH}'/Wan2.2-TI2V-5B/diffusion_pytorch_model-00003-of-00003.safetensors"],
+    "'${WAN_PATH}'/Wan2.2-TI2V-5B/Wan2.2_VAE.pth"
+  ]' \
+  --learning_rate 1e-5 \
+  --num_epochs 100000 \
+  --trainable_models dit \
+  --extra_inputs "input_image,action" \
+  --context_noise_sigma 0.0 \
+  --static_video_prob 0.05 \
+  --output_path outputs/adjust_bottle
+```
+
+The important dataset contract is:
+
+- `--dataset_base_path` points to one task directory.
+- The trainer reads `${dataset_base_path}/train_data` and `${dataset_base_path}/val_data`.
+- `--num_frames` must match the world-model rollout window. In the current Wan env:
+
+```text
+num_frames = condition_frame_length + chunk = 5 + 8 = 13
+```
+
+## 6. Export Checkpoint for RLinf
+
+After training, place the files needed by the RLinf world-model env under one
+checkpoint directory:
+
+```text
+${WM_CKPT_DIR}/
+  dit_model.safetensors
+  Wan2.2_VAE.pth
+  dataset/
+    episode*.npy
+```
+
+The `dataset/` directory is used by RLinf env reset. It provides initial
+condition frames, actions, task descriptions, and target frames for reward
+calculation. It is different from the large encoded training dataset.
+
+The RLinf env config points to these files:
+
+```yaml
+wan_wm_hf_ckpt_path: ${oc.env:WM_CKPT_DIR}
+VAE_path: ${.wan_wm_hf_ckpt_path}/Wan2.2_VAE.pth
+model_path: ${.wan_wm_hf_ckpt_path}/dit_model.safetensors
+initial_image_path: ${.wan_wm_hf_ckpt_path}/dataset/
+```
+
+## 7. Use Wan as an In-Process RLinf Environment
+
+Use `env_type: wan_wm` when the Wan model runs inside the RLinf env worker.
+
+Minimal env config:
+
+```yaml
+env_type: wan_wm
+task_suite_name: robotwin_adjust_bottle
+wm_env_type: robotwin
+
+total_num_envs: 32
+group_size: 4
+max_episode_steps: 200
+max_steps_per_rollout_epoch: 200
+
+wan_wm_hf_ckpt_path: ${oc.env:WM_CKPT_DIR}
+VAE_path: ${.wan_wm_hf_ckpt_path}/Wan2.2_VAE.pth
+model_path: ${.wan_wm_hf_ckpt_path}/dit_model.safetensors
+initial_image_path: ${.wan_wm_hf_ckpt_path}/dataset/
+
+num_inference_steps: 5
+condition_frame_length: 5
+chunk: 8
+num_frames: 13
+image_size: [256, 256]
+
+action_dim: 14
+action_key: abs_action
+
+reward_model:
+  type: RoboTwinT5CrossAttn
+  from_pretrained: /path/to/reward_model.pth
+  t5_model_name: /path/to/t5-base
+```
+
+Launch training:
+
+```bash
+cd ${RLINF_ROOT}
+WAN_PATH=${WAN_PATH} ROBOTWIN_PATH=${ROBOTWIN_PATH} \
+  bash examples/embodiment/run_embodiment.sh \
+  wan_robotwin_adjust_bottle_grpo_openpi_pi05 ALOHA
+```
+
+## 8. Use Wan as an HTTP Environment
+
+Use `env_type: wan_wm_http` when the Wan model should run in a separate env-side
+process. This is useful when the policy/reward/training host should be decoupled
+from the heavy world-model process.
+
+Architecture:
+
+```text
+Host RLinf policy
+  -> WanHttpProxyEnv
+  -> HTTP /reset and /chunk_step
+  -> Wan HTTP server
+  -> generated frames
+  -> host-side reward model
+  -> RL update
+```
+
+Start the env-side Wan server:
+
+```bash
+cd ${RLINF_ROOT}
+WAN_PATH=${WAN_PATH} ROBOTWIN_PATH=${ROBOTWIN_PATH} \
+  bash examples/embodiment/run_wan_http_server.sh \
+  env/wan_robotwin_adjust_bottle_http
+```
+
+Start host-side RL training in another terminal:
+
+```bash
+cd ${RLINF_ROOT}
+WAN_PATH=${WAN_PATH} ROBOTWIN_PATH=${ROBOTWIN_PATH} \
+  bash examples/embodiment/run_embodiment.sh \
+  wan_robotwin_adjust_bottle_http_grpo_openpi_pi05 ALOHA
+```
+
+For GRPO, keep `group_size > 1`. The minimal verified HTTP config uses:
+
+```yaml
+total_num_envs: 2
+group_size: 2
+rollout_epoch: 1
+max_steps_per_rollout_epoch: 8
+pipeline_stage_num: 1
+```
+
+## 9. Runtime Responsibilities
+
+### Env-Side Server
+
+The HTTP server owns the heavy Wan pipeline:
+
+- loads `dit_model.safetensors`
+- loads `Wan2.2_VAE.pth`
+- receives initial world-model state from host via `/reset`
+- generates the next frame chunk via `/chunk_step`
+- returns generated observation frames
+
+The server does not choose episodes and does not compute rewards.
+
+### Host-Side Proxy Env
+
+The proxy env owns RL-facing environment logic:
+
+- samples reset episodes from `initial_image_path`
+- builds initial condition frames and condition actions
+- sends reset state to the Wan server
+- sends policy actions to `/chunk_step`
+- receives generated frames
+- computes reward locally
+- returns `obs`, `reward`, `termination`, `truncation`, and `info` to RLinf
+
+## 10. Reward Model
+
+The reward model is loaded on the host side, not on the HTTP Wan server side.
+
+The current Wan env supports reward model types such as:
+
+```yaml
+reward_model:
+  type: RoboTwinT5CrossAttn
+  from_pretrained: /path/to/reward_model.pth
+  t5_model_name: /path/to/t5-base
+```
+
+Other examples include:
+
+```yaml
+reward_model:
+  type: LPIPSLastFrameRewardModel
+  lpips_net: vgg
+  reward_transform: one_minus
+```
+
+A custom reward model should expose a `compute_reward(...)` method compatible
+with the selected env implementation.
+
+## 11. Replacing Wan with Another World Model
+
+To integrate a new world model, keep the RLinf-facing contract stable and
+replace the model-specific internals.
+
+### Data Adapter
+
+Provide an encoder from raw robot trajectories to your training dataset. It
+should define:
+
+- raw observation keys
+- raw action keys
+- output frame tensor format
+- output action tensor format
+- train/validation split layout
+
+For the Wan example:
+
+```text
+raw:
+  observation/head_camera/rgb
+  joint_action/vector
+
+encoded:
+  rgb.npy       [T, 1, H, W, 3]
+  actions.npy   [T, 1, action_dim]
+```
+
+### Training Script
+
+Provide a training entry point that accepts:
+
+- dataset path
+- base model path
+- output path
+- frame window length
+- action dimension
+- image size
+
+The output should include a reusable checkpoint directory.
+
+### RLinf Env Implementation
+
+Implement an RLinf env with the same high-level methods:
+
+```python
+reset() -> tuple[dict, dict]
+chunk_step(actions) -> tuple[list[dict], rewards, terminations, truncations, list[dict]]
+```
+
+The observation dict should include fields expected by the policy. For OpenPI
+RoboTwin head-camera training, the important fields are:
+
+```python
+{
+    "main_images": ...,          # [B, H, W, 3], uint8
+    "wrist_images": None,
+    "states": ...,               # [B, action_dim]
+    "task_descriptions": ...,
 }
 ```
 
-```bibtex
-@article{liu2025can,
-  title={What can rl bring to vla generalization? an empirical study},
-  author={Liu, Jijia and Gao, Feng and Wei, Bingwen and Chen, Xinlei and Liao, Qingmin and Wu, Yi and Yu, Chao and Wang, Yu},
-  journal={arXiv preprint arXiv:2505.19789},
-  year={2025}
-}
+### HTTP Server Contract
+
+If using the HTTP split, implement:
+
+```text
+GET  /health
+POST /reset
+POST /chunk_step
 ```
 
-```bibtex
-@article{chen2025pi_,
-  title={$$\backslash$pi\_$\backslash$texttt $\{$RL$\}$ $: Online RL Fine-tuning for Flow-based Vision-Language-Action Models},
-  author={Chen, Kang and Liu, Zhihao and Zhang, Tonghe and Guo, Zhen and Xu, Si and Lin, Hao and Zang, Hongzhi and Zhang, Quanlu and Yu, Zhaofei and Fan, Guoliang and others},
-  journal={arXiv preprint arXiv:2510.25889},
-  year={2025}
-}
+The minimal payload contract is:
+
+```text
+/reset input:
+  current_obs
+  condition_action
+  task_descriptions
+  elapsed_steps
+
+/chunk_step input:
+  actions  # [B, action_chunk, action_dim]
+
+/chunk_step output:
+  current_obs
+  elapsed_steps
 ```
 
-If you train your policies in physical world with RLinf, you can cite our paper:
-```bibtex
-@article{zang2026rlinfuser,
-  title={RLinf-USER: A Unified and Extensible System for Real-World Online Policy Learning in Embodied AI}, 
-  author={Hongzhi Zang and Shu'ang Yu and Hao Lin and Tianxing Zhou and Zefang Huang and Zhen Guo and Xin Xu and Jiakai Zhou and Yuze Sheng and Shizhe Zhang and Feng Gao and Wenhao Tang and Yufeng Yue and Quanlu Zhang and Xinlei Chen and Chao Yu and Yu Wang},
-  year={2026},
-  journal={arXiv preprint arXiv:2602.07837},
-  url={https://arxiv.org/abs/2602.07837}, 
-}
+The payload format can be replaced. The current minimal implementation uses
+pickle + base64 in JSON for simplicity. For production, prefer msgpack, Arrow,
+shared storage, or streaming tensors.
+
+### Config Contract
+
+Add a new env type and config:
+
+```yaml
+env_type: my_world_model_http
+wm_env_type: robotwin
+total_num_envs: 2
+group_size: 2
+chunk: 8
+condition_frame_length: 5
+num_frames: 13
+action_dim: 14
+http:
+  server_url: http://127.0.0.1:18080
 ```
 
-If you use World Model + VLA + RL in RLinf, you can cite our paper:
-```bibtex
-@article{jiang2026wovr,
-  title={WoVR: World Models as Reliable Simulators for Post-Training VLA Policies with RL}, 
-  author={Zhennan Jiang and Shangqing Zhou and Yutong Jiang and Zefang Huang and Mingjie Wei and Yuhui Chen and Tianxing Zhou and Zhen Guo and Hao Lin and Quanlu Zhang and Yu Wang and Haoran Li and Chao Yu and Dongbin Zhao},
-  year={2026},
-  journal={arXiv preprint arXiv:2602.13977},
-  url={https://arxiv.org/abs/2602.13977}, 
-}
+Then register it in `rlinf/envs/__init__.py` and make sure action processing in
+`rlinf/envs/action_utils.py` returns the action format expected by the world
+model.
+
+## 12. Validation Checklist
+
+Before running long training, verify:
+
+- raw data can be encoded into train/val directories
+- world-model checkpoint loads
+- `num_frames == condition_frame_length + chunk`
+- policy action dimension matches world-model action dimension
+- env reset returns policy-compatible observations
+- HTTP server `/health` returns OK
+- server receives `/reset` and `/chunk_step`
+- host-side reward is non-NaN
+- one rollout step reaches `Global Step: 1/1`
+
+Minimal HTTP smoke test:
+
+```bash
+bash examples/embodiment/run_wan_http_server.sh env/wan_robotwin_adjust_bottle_http
 ```
 
-If you use RL-based sim-real co-training in RLinf, you can cite our paper:
-```bibtex
-@article{shi2026rlinf,
-  title={Beyond Imitation: Reinforcement Learning-Based Sim-Real Co-Training for VLA Models},
-  author={Shi, Liangzhi and Chen, Shuaihang and Gao, Feng and Chen, Yinuo and Chen, Kang and Zhang, Tonghe and Zhang, Hongzhi and Zhang, Weinan and Yu, Chao and Wang, Yu},
-  journal={arXiv preprint arXiv:2602.12628},
-  year={2026},
-  url={https://arxiv.org/abs/2602.12628},
-}
+In another terminal:
+
+```bash
+bash examples/embodiment/run_embodiment.sh \
+  wan_robotwin_adjust_bottle_http_grpo_openpi_pi05 ALOHA
 ```
 
-If you use WideSeek-R1 in RLinf, you can cite our paper:
-```bibtex
-@article{xu2026wideseek,
-  title={WideSeek-R1: Exploring Width Scaling for Broad Information Seeking via Multi-Agent Reinforcement Learning},
-  author={Xu, Zelai and Xu, Zhexuan and Zhang, Ruize and Zhu, Chunyang and Yu, Shi and Liu, Weilin and Zhang, Quanlu and Ding, Wenbo and Yu, Chao and Wang, Yu},
-  journal={arXiv preprint arXiv:2602.04634},
-  year={2026},
-}
-```   
+Expected result:
 
-**Acknowledgements**
-RLinf has been inspired by, and benefits from, the ideas and tooling of the broader open-source community.
-In particular, we would like to thank the teams and contributors behind VeRL, AReaL, Megatron-LM, SGLang, and PyTorch Fully Sharded Data Parallel (FSDP), and if we have inadvertently missed your project or contribution, please open an issue or a pull request so we can properly credit you.
+```text
+POST /reset 200 OK
+POST /chunk_step 200 OK
+Global Step: 1/1
+```
 
-**Contact:**
-We welcome applications from Postdocs, PhD/Master's students, and interns. Join us in shaping the future of RL infrastructure and embodied AI!
-- Chao Yu: zoeyuchao@gmail.com
-- Yu Wang: yu-wang@tsinghua.edu.cn
+## 13. Open-Source Notes
+
+Before publishing:
+
+- replace local absolute paths with environment variables or documented placeholders
+- do not commit API keys or private credentials
+- document where to download or place pretrained base models
+- document the raw data schema, not only encoded tensors
+- include one small synthetic or toy dataset for CI if possible
+- keep world-model-specific code isolated behind env/server interfaces
